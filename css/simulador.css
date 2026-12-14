@@ -1,0 +1,125 @@
+/* Simulador — palco de estúdio claro, modelo em destaque, controles discretos */
+.sim{overflow:visible;overflow-x:clip;padding:clamp(70px,8vw,120px) 0 clamp(60px,7vw,110px)}
+.sim-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px 40px;margin-bottom:clamp(22px,3vw,40px)}
+.sim-head .display{font-size:clamp(2.2rem,4.4vw,4rem)}
+.sim-head .sec-head__note{max-width:34ch}
+
+/* palco */
+.stg{--ink:#2a1c17;--ink2:rgba(42,28,23,.62);--glass:rgba(255,251,246,.66);--hair:rgba(72,50,40,.13);
+  position:relative;height:clamp(580px,90vh,940px);border-radius:24px;overflow:hidden;isolation:isolate;color:var(--ink);
+  background:radial-gradient(ellipse 72% 85% at 50% 28%,#f4ece2 0%,#e3d7c9 52%,#cbbba9 100%);
+  box-shadow:0 50px 100px -50px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.06)}
+.stg::after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(to top,rgba(110,84,66,.2),transparent);pointer-events:none;z-index:0}
+#simCanvas{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;cursor:grab;outline:none}
+#simCanvas:active{cursor:grabbing}
+.stg__fallback{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:30px;text-align:center;color:var(--ink2)}.stg__fallback[hidden]{display:none}
+.stg > :not(canvas):not(.stg__fallback){z-index:3}
+
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25);border:1px solid var(--hair);
+  box-shadow:0 10px 30px -14px rgba(60,38,28,.35),inset 0 1px 0 rgba(255,255,255,.55)}
+.stg button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.stg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* topo: modelo e tom de pele */
+.stg__top{position:absolute;inset:16px 16px auto;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
+.stg__top > *{pointer-events:auto}
+.tabs{display:flex;padding:4px;border-radius:999px}
+.tabs button{padding:8px 16px;border-radius:999px;font-size:.78rem;letter-spacing:.04em;color:var(--ink2);transition:background .3s,color .3s}
+.tabs button.is-on{background:var(--ink);color:#f7efe6}
+.tabs button:not(.is-on):hover{color:var(--ink)}
+.tones{display:flex;gap:7px;padding:9px 12px;border-radius:999px}
+.tones button{width:19px;height:19px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(60,35,25,.22);position:relative;transition:transform .25s}
+.tones button:hover{transform:scale(1.15)}
+.tones button.is-on::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--ink)}
+
+/* guia */
+.stg__guide{position:absolute;left:50%;top:18px;translate:-50% 0;margin:0;display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:999px;font-size:.8rem;color:var(--ink);white-space:nowrap;pointer-events:none;transition:opacity .5s,translate .5s}
+.stg__guide::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blood);animation:stgPulse 1.8s ease-out infinite}
+.stg__guide.off{opacity:0;translate:-50% -10px}
+@keyframes stgPulse{0%{box-shadow:0 0 0 0 rgba(163,22,47,.5)}100%{box-shadow:0 0 0 10px rgba(163,22,47,0)}}
+
+/* pontos sobre o corpo */
+.stg__hots{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
+.stg__hots.on{opacity:1}
+.hot{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;display:grid;place-items:center;pointer-events:none;will-change:transform,opacity}
+.hot::before{content:"";width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 1.5px rgba(163,22,47,.9),0 2px 8px rgba(40,20,12,.35);transition:transform .25s}
+.hot::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.9);animation:hotPing 2.4s ease-out infinite}
+.hot:hover::before{transform:scale(1.35);background:var(--blood)}
+.hot[data-l]:hover{z-index:5}
+.hot > i{display:none}
+@keyframes hotPing{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.7);opacity:0}}
+.stg__hots .hot:hover{--tt:1}
+.stg__hots .hot span{position:absolute;left:50%;bottom:calc(100% - 2px);translate:-50% 0;padding:5px 10px;border-radius:8px;background:var(--ink);color:#f7efe6;font-size:.72rem;letter-spacing:.03em;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.stg__hots .hot:hover span{opacity:1}
+
+/* controles de visão */
+.stg__rail{position:absolute;right:16px;top:50%;translate:0 -50%;display:flex;flex-direction:column;gap:2px;padding:5px;border-radius:999px}
+.stg__rail button,.tl__btns button{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink2);transition:background .25s,color .25s}
+.stg__rail button:hover,.tl__btns button:hover{background:rgba(42,28,23,.08);color:var(--ink)}
+
+/* painel da tatuagem selecionada: à esquerda no computador, sobre a faixa de desenhos no celular */
+.stg__tools{position:absolute;left:16px;top:74px;translate:-10px 0;width:240px;display:grid;grid-template-columns:1fr;gap:12px;padding:16px;border-radius:22px;opacity:0;pointer-events:none;transition:opacity .35s,translate .35s var(--ease)}
+.stg__tools.on{opacity:1;translate:0 0;pointer-events:auto}
+.tl__where{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.tl__fit{display:flex;align-items:center;justify-content:center;gap:9px;height:42px;border-radius:999px;background:var(--ink);color:#f7efe6;font-size:.84rem;letter-spacing:.03em;transition:background .3s,transform .3s var(--ease)}
+.tl__fit:active{background:var(--blood);transform:scale(.97)}
+@media (hover:hover){.tl__fit:hover{background:var(--blood)}}.tl__fit[hidden]{display:none}
+.tl__fit svg{width:18px;height:18px}
+.tl__size{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;font-size:.74rem;color:var(--ink2)}
+.tl__size output{white-space:nowrap;min-width:4.5ch;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.tl__size input{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:24px;background:none;cursor:pointer;margin:0}
+.tl__size input::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:rgba(42,28,23,.3)}
+.tl__size input::-moz-range-track{height:2px;border-radius:2px;background:rgba(42,28,23,.3)}
+.tl__size input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-7px;border-radius:50%;background:var(--ink);border:3px solid #f7efe6;box-shadow:0 1px 6px rgba(40,20,12,.4)}
+.tl__size input::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--ink);border:3px solid #f7efe6;box-shadow:0 1px 6px rgba(40,20,12,.4)}
+.tl__btns{display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid var(--hair)}
+#simDel:hover{color:var(--blood)}
+
+/* faixa de desenhos */
+.tray{position:absolute;left:50%;bottom:18px;translate:-50% 0;display:flex;gap:6px;padding:7px;border-radius:22px;max-width:calc(100% - 28px);overflow-x:auto;scrollbar-width:none}
+.tray::-webkit-scrollbar{display:none}
+.dz{flex:none;position:relative;width:62px;height:62px;border-radius:16px;display:grid;place-items:center;background:#fbf8f3;box-shadow:inset 0 0 0 1px rgba(72,50,40,.1);transition:transform .3s var(--ease),box-shadow .3s}
+.dz canvas{width:46px;height:46px;display:block}
+.dz:hover{transform:translateY(-2px)}
+.dz.is-on{box-shadow:inset 0 0 0 1.5px var(--blood),0 6px 16px -8px rgba(163,22,47,.7)}
+.dz--up{background:transparent;box-shadow:inset 0 0 0 1px rgba(72,50,40,.3);border-style:none;gap:2px;align-content:center;color:var(--ink2);cursor:pointer;width:72px}
+.dz--up svg{width:16px;height:16px}.dz--up span{font-size:.62rem;letter-spacing:.03em;line-height:1.1;text-align:center}
+.dz--up input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dz--up:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+
+.stg__toast{position:absolute;left:50%;bottom:108px;translate:-50% 8px;margin:0;padding:9px 16px;border-radius:999px;font-size:.8rem;opacity:0;pointer-events:none;transition:opacity .3s,translate .3s}
+.stg__toast.on{opacity:1;translate:-50% 0}
+
+/* rodapé do simulador */
+.sim-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;margin-top:20px}
+.sim-foot__note{margin:0;color:var(--bone-dim);font-size:.86rem;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.sim-foot__btns{display:flex;gap:10px;flex-wrap:wrap}
+.linkbtn{padding:2px 0;color:var(--bone-dim);font-size:.82rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;background:none;border:0;font-family:inherit}
+.linkbtn:hover{color:var(--bone)}.linkbtn[hidden]{display:none}
+
+@media (max-width:1040px){
+  .stg__tools{left:50%;top:auto;bottom:88px;translate:-50% 10px;width:min(520px,calc(100% - 24px));grid-template-columns:1fr 1fr;gap:8px 16px;padding:12px 14px;border-radius:20px}
+  .stg__tools.on{translate:-50% 0}
+  .tl__where{display:none}
+  .tl__fit{grid-column:1;grid-row:1;height:38px}
+  .tl__btns{grid-column:2;grid-row:1;border:0;padding:0;justify-self:end;width:100%;max-width:170px}
+  .stg__guide{top:68px}
+  .stg__toast{bottom:auto;top:62px}
+}
+@media (max-width:720px){
+  .stg{height:clamp(560px,84svh,780px);border-radius:18px}
+  .stg__top{inset:12px 12px auto}
+  .tabs{padding:3px}.tabs button{padding:7px 10px;font-size:.72rem}
+  .tones{gap:5px;padding:8px 9px}.tones button{width:15px;height:15px}.tones button.is-on::after{inset:-3px}
+  .stg__guide{top:60px;font-size:.74rem;padding:8px 14px}
+  .stg__rail{right:10px}
+  .stg__tools{bottom:82px;width:calc(100% - 20px);padding:10px 12px;gap:4px 14px}
+  .tl__size input{height:20px}
+  .tray{bottom:12px}.dz{width:52px;height:52px;border-radius:14px}.dz canvas{width:38px;height:38px}.dz--up{width:60px}
+  .stg__toast{bottom:auto;top:58px}
+  .sim-foot__btns{width:100%}.sim-foot__btns .btn{flex:1;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){.hot::after,.stg__guide::before{animation:none}}
+
+/* etapa 15: etiqueta da região nas miniaturas de arte feitas para uma região */
+.dz[data-r]::after{content:attr(data-r);position:absolute;left:50%;bottom:-7px;translate:-50% 0;padding:1px 7px;border-radius:99px;background:#2a1f1b;color:#f4ece3;font-size:.58rem;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
